@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>기름이 차오르는 기도 · 2027 Leadership Conference</title>
+<style>
+:root{
+  --text:#fff7ee; --muted:rgba(255,247,238,.64); --faint:rgba(255,247,238,.32);
+  --peach:#ffd7a8; --amber:#ffb45e; --pink:#ff9ec4; --violet:#8b7bff; --sky:#7fd6ff;
+  --glass:rgba(255,255,255,.08); --edge:rgba(255,255,255,.2);
+  --sans:"Pretendard","Apple SD Gothic Neo",-apple-system,BlinkMacSystemFont,"Noto Sans KR","Malgun Gothic",sans-serif;
+  --warm:0;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:#130e2e;color:var(--text);font-family:var(--sans);min-height:100vh;padding:0 18px;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+/* aurora */
+.aurora{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#140f33 0%,#1c1244 55%,#2a1646 100%)}
+.aurora i{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+.aurora .a{width:520px;height:520px;left:-160px;top:-120px;background:var(--violet);opacity:.55;animation:d1 24s ease-in-out infinite}
+.aurora .b{width:480px;height:480px;right:-180px;top:160px;background:var(--pink);opacity:.38;animation:d2 28s ease-in-out infinite}
+.aurora .c{width:520px;height:420px;left:10%;bottom:-160px;background:#5a8bff;opacity:.35;animation:d3 32s ease-in-out infinite}
+.aurora .w{width:460px;height:460px;left:50%;top:14%;margin-left:-230px;background:var(--amber);opacity:calc(.08 + var(--warm)*.42);transition:opacity 1.6s;animation:d2 20s ease-in-out infinite reverse}
+@keyframes d1{50%{transform:translate(90px,70px) scale(1.12)}}
+@keyframes d2{50%{transform:translate(-70px,50px) scale(.92)}}
+@keyframes d3{50%{transform:translate(80px,-60px) scale(1.1)}}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding-block:44px 72px}
+header{text-align:center}
+.eyebrow{display:inline-block;font-size:11px;letter-spacing:.22em;color:var(--text);padding:7px 14px;border-radius:999px;
+  background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+h1{font-size:34px;line-height:1.25;margin:20px 0 10px;font-weight:800;letter-spacing:-.02em;
+  background:linear-gradient(100deg,#fff 10%,#ffe0bd 50%,#ffb6d3 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:14px;color:var(--muted);line-height:1.8}
+.rule{display:none}
+
+.lamp-box{position:relative;margin:14px auto 0;max-width:290px}
+.lamp-box svg{width:100%;height:auto;display:block;overflow:visible}
+.stat{text-align:center;font-size:30px;font-weight:300;color:var(--text);margin-top:0;letter-spacing:-.01em}
+.stat span{font-weight:700;background:linear-gradient(100deg,#ffe3bd,#ffb0cf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat{font-size:15px;color:var(--muted)}
+.stat span{font-size:34px}
+.stat small{display:block;color:var(--peach);font-size:12px;margin-top:6px;min-height:16px}
+
+.card{
+  background:var(--glass);border:1px solid var(--edge);border-radius:30px;padding:24px;margin-top:22px;
+  -webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);
+  box-shadow:0 10px 40px rgba(10,5,40,.25),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.card h2{font-size:12px;color:var(--muted);font-weight:600;margin:0 0 14px;letter-spacing:.12em}
+.target{font-size:19px;font-weight:500;line-height:1.9;word-break:keep-all;min-height:76px}
+.target span{transition:color .15s,text-shadow .3s}
+.target .ok{color:var(--peach);text-shadow:0 0 14px rgba(255,190,120,.45)}
+.target .bad{color:#ff9bb0;text-decoration:underline;text-decoration-color:rgba(255,155,176,.5);text-underline-offset:5px}
+.target .pend{color:var(--text)}
+.target .rest{color:var(--faint)}
+.target .cur{box-shadow:inset 0 -2px 0 var(--pink)}
+.typebox{position:relative;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid var(--edge);transition:all .3s;cursor:text}
+.typebox:focus-within{border-color:rgba(255,200,160,.7);background:rgba(255,255,255,.1);box-shadow:0 0 0 4px rgba(255,170,120,.12)}
+.typebox .target{min-height:0}
+.typebox input[type=text]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;border:0;cursor:text;background:transparent}
+.hint{text-align:center;font-size:12px;color:var(--faint);margin-top:12px}
+input[type=text]{
+  width:100%;margin-top:16px;padding:15px 18px;background:rgba(255,255,255,.07);border:1px solid var(--edge);border-radius:18px;
+  color:var(--text);font-family:var(--sans);font-size:16px;outline:none;transition:all .3s
+}
+input[type=text]::placeholder{color:var(--faint)}
+input[type=text]:focus{border-color:rgba(255,200,160,.7);background:rgba(255,255,255,.1);box-shadow:0 0 0 4px rgba(255,170,120,.12)}
+input[type=text]:disabled{opacity:.4}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:20px}
+.dots i{width:28px;height:5px;border-radius:99px;background:rgba(255,255,255,.16);transition:all .5s}
+.dots i.on{background:linear-gradient(90deg,var(--amber),var(--pink));box-shadow:0 0 12px rgba(255,160,130,.6)}
+.msg{text-align:center;color:var(--muted);font-size:15px;line-height:1.9;padding:10px 0 4px}
+.msg b{color:var(--peach);font-weight:700}
+.btn{
+  display:inline-block;margin-top:14px;background:linear-gradient(100deg,#ffd7a8,#ffa9c8);color:#3a1a35;border:0;
+  border-radius:999px;padding:12px 24px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;
+  box-shadow:0 8px 24px rgba(255,150,170,.3);transition:transform .2s
+}
+.btn:hover{transform:translateY(-1px)}
+
+.weeks .row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.weeks .wl{width:42px;font-size:12px;color:var(--muted)}
+.weeks .chips{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;flex:1}
+.chip{
+  aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--muted);
+  font-family:var(--sans);font-size:11px;cursor:pointer;padding:0;transition:all .3s
+}
+.chip.done{background:linear-gradient(135deg,#ffd7a8,#ff9ec4);border-color:transparent;color:#3a1a35;font-weight:700;box-shadow:0 4px 14px rgba(255,150,170,.35)}
+.chip.part{border-color:var(--amber);color:var(--amber)}
+.chip.missed{border-color:rgba(255,155,176,.4)}
+.chip.future{opacity:.3;cursor:default}
+.chip.sel{box-shadow:0 0 0 2px #1c1244,0 0 0 3.5px var(--peach)}
+
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.badge{text-align:center;padding:18px 6px 16px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:all .4s}
+.badge svg{width:54px;height:54px}
+.badge .n{font-size:14px;margin-top:10px;font-weight:700}
+.badge .d{font-size:11px;color:var(--muted);margin-top:3px}
+.badge.locked svg{filter:grayscale(1) brightness(.6);opacity:.55}
+.badge.locked .n{color:var(--muted)}
+.badge.got{border-color:rgba(255,200,160,.55);background:linear-gradient(160deg,rgba(255,215,168,.18),rgba(255,158,196,.12));box-shadow:0 0 34px rgba(255,170,150,.25)}
+.badge.got .n{color:var(--peach)}
+
+.overlay{position:fixed;inset:0;background:rgba(14,8,40,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:24px;z-index:10}
+.overlay.show{display:flex}
+.modal{background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.3);border-radius:34px;padding:36px 28px 30px;max-width:340px;text-align:center;
+  box-shadow:0 30px 90px rgba(10,5,40,.5),0 0 80px rgba(255,160,150,.25);animation:pop .8s cubic-bezier(.2,1.2,.4,1)}
+.modal svg{width:104px;height:104px;filter:drop-shadow(0 0 22px rgba(255,200,140,.6))}
+.modal h3{margin:16px 0 10px;font-size:20px;font-weight:800;line-height:1.5;background:linear-gradient(100deg,#fff,#ffd7a8,#ffb0cf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.modal p{margin:0;color:var(--muted);line-height:1.85;font-size:14px;word-break:keep-all}
+@keyframes pop{from{transform:scale(.85) translateY(14px);opacity:0}to{transform:none;opacity:1}}
+
+#oilg{transition:transform 1.6s cubic-bezier(.3,.8,.3,1)}
+#surface{animation:wave 4s ease-in-out infinite;transform-origin:150px 0}
+@keyframes wave{50%{transform:scaleX(.96)}}
+.flame{transform-origin:0 0;transition:transform 1.4s ease,opacity 1.4s ease;opacity:0}
+.flame.small{opacity:1;transform:scale(.5)}
+.flame.big{opacity:1;transform:scale(1)}
+.flame path{animation:flick 2.4s ease-in-out infinite;transform-origin:0 0}
+@keyframes flick{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(.95,1.05) skewX(2deg)}65%{transform:scale(1.03,.97) skewX(-2deg)}}
+#glow{transition:opacity 1.4s;opacity:0}
+.tw{animation:tw 3.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.aurora i,.tw,.flame path,#surface{animation:none}}
+</style>
+</head>
+<body>
+<div class="aurora"><i class="a"></i><i class="b"></i><i class="c"></i><i class="w"></i></div>
+<div class="grain"></div>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">2027 LEADERSHIP CONFERENCE<br><span style="opacity:.6;letter-spacing:.14em">12/20 – 1/9</span></div>
+    <h1>기름이 차오르는 기도</h1>
+    <div class="sub">하루 세 문장을 따라 쓰면<br>한 방울씩 기름이 채워져요</div>
+    <div class="rule"></div>
+  </header>
+
+  <div class="lamp-box">
+    <svg viewBox="0 30 300 275" aria-label="기름 등잔">
+      <defs>
+        <clipPath id="bowlclip"><path d="M138 168 C100 178 80 208 90 232 C100 254 128 262 150 262 C172 262 200 254 210 232 C220 208 200 178 162 168 Z"/></clipPath>
+        <linearGradient id="oilgrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffd890"/><stop offset=".5" stop-color="#ffa05e"/><stop offset="1" stop-color="#ff6f9c"/>
+        </linearGradient>
+        <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#8d6a31"/><stop offset=".28" stop-color="#f8e2a4"/><stop offset=".5" stop-color="#cfa052"/><stop offset=".72" stop-color="#fff0c0"/><stop offset="1" stop-color="#936d34"/>
+        </linearGradient>
+        <linearGradient id="glassfill" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#c9b8ff" stop-opacity=".1"/>
+        </linearGradient>
+        <linearGradient id="chimney" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".25" stop-color="#fff" stop-opacity=".04"/><stop offset=".75" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".28"/>
+        </linearGradient>
+        <radialGradient id="glowg"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffb07a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="flamegrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fffbe8"/><stop offset=".5" stop-color="#ffcf7a"/><stop offset="1" stop-color="#ff8f6b"/>
+        </linearGradient>
+        <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
+        <filter id="shadowblur" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+      </defs>
+      <circle class="tw" cx="46" cy="90" r="1.8" fill="#fff"/>
+      <circle class="tw" cx="262" cy="74" r="1.4" fill="#fff" style="animation-delay:1.2s"/>
+      <circle class="tw" cx="96" cy="58" r="1.2" fill="#fff" style="animation-delay:2.1s"/>
+      <circle class="tw" cx="226" cy="120" r="1.6" fill="#ffe3bd" style="animation-delay:.6s"/>
+      <circle id="glow" cx="150" cy="104" r="120" fill="url(#glowg)"/>
+      <ellipse cx="150" cy="298" rx="82" ry="7" fill="#ff9ec4" opacity=".35" filter="url(#shadowblur)"/>
+
+      <!-- pedestal -->
+      <path d="M140 256 Q150 266 160 256 L166 280 H134 Z" fill="url(#gold)"/>
+      <path d="M100 292 Q150 276 200 292 Q200 300 150 302 Q100 300 100 292 Z" fill="url(#gold)"/>
+      <path d="M118 282 Q150 272 182 282 Q182 288 150 289 Q118 288 118 282 Z" fill="url(#gold)" opacity=".9"/>
+
+      <!-- glass reservoir -->
+      <path d="M138 168 C100 178 80 208 90 232 C100 254 128 262 150 262 C172 262 200 254 210 232 C220 208 200 178 162 168 Z" fill="url(#glassfill)"/>
+      <g clip-path="url(#bowlclip)">
+        <g id="oilg" style="transform:translateY(258px)">
+          <rect x="60" y="0" width="180" height="140" fill="url(#oilgrad)" opacity=".92"/>
+          <ellipse id="surface" cx="150" cy="0" rx="84" ry="5" fill="#fff0cf" opacity=".8"/>
+        </g>
+      </g>
+      <path d="M138 168 C100 178 80 208 90 232 C100 254 128 262 150 262 C172 262 200 254 210 232 C220 208 200 178 162 168 Z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/>
+      <path d="M104 206 C98 218 100 232 110 242" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M196 214 C199 222 198 228 194 234" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+      <!-- gold collar & burner -->
+      <path d="M132 160 H168 L172 172 Q150 180 128 172 Z" fill="url(#gold)"/>
+      <rect x="136" y="150" width="28" height="12" rx="3" fill="url(#gold)"/>
+      <path d="M128 150 H172 L166 142 H134 Z" fill="url(#gold)"/>
+      <path d="M128 150 H172" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>
+
+      <!-- wick -->
+      <rect x="147" y="128" width="6" height="16" rx="1.5" fill="#f2e3c8"/>
+
+      <!-- chimney -->
+      <path d="M134 142 C112 120 126 86 138 58 H162 C174 86 188 120 166 142 Z" fill="url(#chimney)" stroke="#fff" stroke-opacity=".38" stroke-width="1"/>
+      <path d="M130 120 C126 104 132 84 140 66" stroke="#fff" stroke-opacity=".5" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+
+      <!-- flame -->
+      <g transform="translate(150 130)">
+        <g class="flame" id="flame">
+          <path d="M0 0 C-12 -14 -7 -28 0 -50 C7 -28 12 -14 0 0 Z" fill="url(#flamegrad)" filter="url(#soft)"/>
+          <path d="M0 -2 C-5 -9 -3 -18 0 -27 C3 -18 5 -9 0 -2 Z" fill="#fffdf2" opacity=".95"/>
+        </g>
+      </g>
+      <g id="dropLayer"></g>
+    </svg>
+  </div>
+  <div class="stat"><span id="oilCount">0</span> / 63 방울<small id="oilNote"></small></div>
+
+  <div class="card" id="typeCard">
+    <h2 id="typeHead"></h2>
+    <div id="typeBody"></div>
+  </div>
+
+  <div class="card weeks">
+    <h2>기도 달력</h2>
+    <div id="weeks"></div>
+  </div>
+
+  <div class="card">
+    <h2>주간 뱃지</h2>
+    <div class="badges" id="badges"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div id="mIcon"></div>
+    <h3 id="mTitle"></h3>
+    <p id="mDesc"></p>
+    <button class="btn" id="mClose">닫기</button>
+  </div>
+</div>
+
+<script>
+/* ===== 설정 ===== */
+var START = new Date(2026, 11, 20);   // 12/20
+var DAYS = 21, PER_DAY = 3;
+// 하루 3문장씩, 총 21일. 여기 문장만 바꾸면 됩니다.
+var PRAYERS = [
+  ["청년부 리더로 부르신 하나님의 뜻을 알게 하소서.", "리더라는 이름보다 주님과의 관계를 먼저 붙들게 하소서.", "오늘 이 기도로 우리 마음의 등불을 다시 밝혀 주소서."],
+  ["섬기는 마음으로 청년들을 대하는 리더가 되게 하소서.", "앞서가려 하기보다 함께 걸어가는 겸손을 주소서.", "작은 일에도 충성하는 성실함을 허락하소서."],
+  ["말씀 앞에 매일 머무는 리더가 되게 하소서.", "기도의 자리를 지키는 끈기를 더하소서.", "주님의 음성에 민감하게 반응하는 귀를 열어 주소서."],
+  ["지치고 소진될 때 쉼과 회복을 허락하소서.", "비교와 열등감에서 자유롭게 하소서.", "주님이 맡기신 자리에서 기쁨을 잃지 않게 하소서."],
+  ["리더들 사이에 서로 존중하고 격려하는 문화를 주소서.", "오해와 갈등이 생겨도 사랑으로 풀게 하소서.", "하나 된 마음으로 한 방향을 바라보게 하소서."],
+  ["두려움 없이 비전을 품고 나아가게 하소서.", "실패 앞에서도 다시 일어나는 용기를 주소서.", "지혜로운 결정을 내릴 분별력을 허락하소서."],
+  ["한 주간 인도해 주신 은혜에 감사드립니다.", "작은 기도가 쌓여 큰 빛이 됨을 믿습니다.", "다음 주에도 기도의 기름이 마르지 않게 하소서."],
+
+  ["청년부의 한 사람 한 사람을 눈여겨보게 하소서.", "마음이 닫힌 청년에게 먼저 다가갈 용기를 주소서.", "외로운 청년이 공동체 안에서 환영받게 하소서."],
+  ["청년들이 말씀 안에서 정체성을 발견하게 하소서.", "세상의 기준보다 주님의 사랑을 신뢰하게 하소서.", "진로와 미래 앞에서 불안한 이들에게 평안을 주소서."],
+  ["예배의 자리가 살아 있는 만남이 되게 하소서.", "형식이 아닌 진심으로 주님을 찬양하게 하소서.", "예배를 통해 회복되고 새 힘을 얻게 하소서."],
+  ["소그룹이 진솔하게 삶을 나누는 안전한 공간이 되게 하소서.", "서로의 짐을 함께 지는 공동체로 세워 주소서.", "모임마다 말씀과 기도가 중심이 되게 하소서."],
+  ["신앙에서 멀어진 청년들이 돌아오게 하소서.", "의심과 질문을 품은 이들을 따뜻하게 맞이하게 하소서.", "기다림 속에서도 사랑을 멈추지 않게 하소서."],
+  ["새로 온 청년들이 쉽게 자리 잡게 하소서.", "복음을 모르는 친구들에게 우리를 통해 길을 열어 주소서.", "삶으로 전하는 증인이 되게 하소서."],
+  ["둘째 주를 지나며 기도할 수 있음에 감사합니다.", "보이지 않는 곳에서 일하시는 주님을 신뢰합니다.", "작은 불씨가 꺼지지 않게 지켜 주소서."],
+
+  ["다가오는 컨퍼런스를 준비하는 손길을 축복하소서.", "기획하고 섬기는 모든 리더에게 지혜와 힘을 주소서.", "준비 과정마다 협력과 기쁨이 가득하게 하소서."],
+  ["컨퍼런스에 참석하는 모든 리더의 마음을 열어 주소서.", "선포되는 말씀이 마음 깊이 새겨지게 하소서.", "배운 것을 삶과 사역으로 가져가게 하소서."],
+  ["강사와 인도자들에게 성령의 기름 부으심을 더하소서.", "그 시간이 도전과 회복의 자리가 되게 하소서.", "모든 순서가 오직 주님께 영광이 되게 하소서."],
+  ["2027 Leadership Conference를 주님께 맡깁니다.", "함께하는 모든 손길을 축복해 주소서.", "후원하고 기도하는 이들에게 기쁨을 더하소서."],
+  ["우리의 기도가 헛되지 않음을 믿습니다.", "응답의 때를 인내하며 기다리게 하소서.", "기도하는 우리의 삶도 변화되게 하소서."],
+  ["다음 세대를 세우는 리더로 우리를 빚어 주소서.", "청년들이 이 땅의 빛으로 자라나게 하소서.", "2027년 한 해 청년부 위에 소망의 빛이 가득하게 하소서."],
+  ["삼 주간의 기도 여정을 마치며 감사드립니다.", "채워진 기름으로 등불이 환히 타오르게 하소서.", "앞으로도 기도의 불씨를 계속 이어가게 하소서."]
+];
+var BADGES = [
+  {n:"기름병", d:"1주차 완주", t:"첫 기름병을 가득 채웠어요", p:"일주일 동안 쌓인 기도가 기름이 되었어요. 심지가 기다리고 있어요.",
+   svg:'<svg viewBox="0 0 64 64"><path d="M26 6h12v10l8 10v26a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6V26l8-10z" fill="#3a3358" stroke="#f5c869" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 34h28v18a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z" fill="#e8a33d"/><rect x="25" y="3" width="14" height="6" rx="2" fill="#f5c869"/></svg>'},
+  {n:"불씨", d:"2주차 완주", t:"심지에 작은 불씨가 켜졌어요", p:"둘째 주의 기도로 등잔에 첫 불이 붙었어요. 꺼지지 않게 계속 이어가요.",
+   svg:'<svg viewBox="0 0 64 64"><rect x="29" y="38" width="6" height="18" rx="2" fill="#d9c9a0"/><path d="M32 8c-9 11-6 18-6 22a6 6 0 0 0 12 0c0-4 3-11-6-22z" fill="#ffb347" stroke="#f5c869" stroke-width="2"/><path d="M32 22c-3 5-2 8-2 10a2 2 0 0 0 4 0c0-2 1-5-2-10z" fill="#fff3c4"/></svg>'},
+  {n:"등불", d:"3주차 완주", t:"등불이 환하게 타올라요", p:"삼 주간의 기도가 청년부를 비추는 큰 불빛이 되었어요.",
+   svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="26" r="22" fill="#f5c869" opacity=".18"/><path d="M12 40h30q0 14-15 14T12 40z" fill="#3a2f1d" stroke="#f5c869" stroke-width="2"/><path d="M42 40q8 0 12-8l3 2q-4 11-15 12z" fill="#3a2f1d" stroke="#f5c869" stroke-width="2"/><path d="M52 30c-5 6-3 10-3 12a3 3 0 0 0 6 0c0-2 2-6-3-12z" fill="#ffb347" transform="translate(-8 -22) scale(1.1)"/><path d="M52 34c-2 3-1 5-1 6a1 1 0 0 0 2 0c0-1 1-3-1-6z" fill="#fff3c4" transform="translate(-8 -22) scale(1.1)"/></svg>'}
+];
+
+/* ===== 상태 ===== */
+var KEY = "alo-oil-v1";
+var params = new URLSearchParams(location.search);
+var state = {done:{}, badges:{}};
+try{
+  if(params.get("reset")) localStorage.removeItem(KEY);
+  var raw = localStorage.getItem(KEY); if(raw) state = JSON.parse(raw);
+}catch(e){}
+var demo=false;
+function save(){ if(demo) return; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+function todayDate(){
+  var p = params.get("today");
+  if(p){ var a=p.split("-").map(Number); return new Date(a[0],a[1]-1,a[2]); }
+  var n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate());
+}
+var todayIdx = Math.round((todayDate()-START)/864e5);
+// 테스트 모드: true면 지금 바로 모든 날을 열어서 쳐볼 수 있고, 기록은 저장되지 않아요. 실제 운영 때는 false로 바꾸세요.
+var TEST_MODE = true;
+if(TEST_MODE){ demo=true; todayIdx=DAYS-1; state={done:{},badges:{}}; }
+var maxDay = Math.min(todayIdx, DAYS-1);   // 열려 있는 마지막 날
+function doneOf(d){ return state.done[d]||0; }
+function total(){ var s=0; for(var d=0;d<DAYS;d++) s+=doneOf(d); return s; }
+function dateLabel(d){ var x=new Date(2026,11,20+d); return (x.getMonth()+1)+"/"+x.getDate(); }
+function firstOpen(){
+  for(var d=0; d<=maxDay; d++) if(doneOf(d)<PER_DAY) return d;
+  return -1;
+}
+var cur = todayIdx<0 ? -1 : (firstOpen()>=0 ? firstOpen() : Math.min(todayIdx,DAYS-1));
+
+/* ===== 등잔 ===== */
+function updateLamp(animate){
+  var t=total(), lvl=t/(DAYS*PER_DAY);
+  document.getElementById("oilg").style.transform="translateY("+(258-lvl*90)+"px)";
+  document.getElementById("oilCount").textContent=t;
+  document.documentElement.style.setProperty("--warm", Math.min(1, lvl*0.6 + (state.badges[1]?0.15:0) + (state.badges[2]?0.25:0)));
+  var fl=document.getElementById("flame"), glow=document.getElementById("glow");
+  var b2=state.badges[1], b3=state.badges[2];
+  fl.setAttribute("class","flame"+(b3?" big":(b2?" small":"")));
+  glow.style.opacity = b3?1:(b2?.35:0);
+  document.getElementById("oilNote").textContent = b3?"등불이 타오르고 있어요":(b2?"불씨가 켜졌어요":"");
+}
+function dropAnim(done){
+  var layer=document.getElementById("dropLayer");
+  var c=document.createElementNS("http://www.w3.org/2000/svg","ellipse");
+  c.setAttribute("cx",150); c.setAttribute("cy",36); c.setAttribute("rx",4.5); c.setAttribute("ry",6.5);
+  c.setAttribute("fill","#f6b850"); layer.appendChild(c);
+  var lvl=total()/(DAYS*PER_DAY), y=258-lvl*90-36;
+  var a=c.animate([{transform:"translateY(0)",opacity:1},{transform:"translateY("+Math.max(y,60)+"px)",opacity:1}],{duration:650,easing:"cubic-bezier(.5,0,1,.6)"});
+  a.onfinish=function(){ c.remove(); if(done) done(); };
+}
+
+/* ===== 타이핑 ===== */
+var composing=false, input=null;
+function renderTyping(){
+  var head=document.getElementById("typeHead"), body=document.getElementById("typeBody");
+  if(todayIdx<0){
+    head.textContent="아직 시작 전이에요";
+    body.innerHTML='<div class="msg"><b>12월 20일</b>부터 시작해요.<br>D-'+(-todayIdx)+'</div>'
+      +'<div style="text-align:center"><button class="btn" id="demoBtn">미리 체험해보기</button>'
+      +'<div class="hint" style="margin-top:10px">체험 기록은 저장되지 않아요</div></div>';
+    document.getElementById("demoBtn").onclick=function(){
+      demo=true; todayIdx=0; maxDay=0; cur=0; state={done:{},badges:{}}; renderAll();
+    };
+    return;
+  }
+  var n=doneOf(cur);
+  head.textContent=(cur+1)+"일차 · "+dateLabel(cur)+(demo?" · 체험 모드":(cur===todayIdx?" (오늘)":""));
+  if(n>=PER_DAY){
+    var nx=firstOpen();
+    var all = total()>=DAYS*PER_DAY;
+    body.innerHTML='<div class="msg">'+(all?'<b>63방울을 모두 채웠어요.</b><br>삼 주간 수고 많으셨어요.':'<b>이 날의 3문장을 모두 채웠어요.</b><br>'+(cur===todayIdx?'내일 다시 만나요.':''))+'</div>'
+      +(nx>=0?'<div style="text-align:center"><button class="btn" id="goNext">'+(nx+1)+'일차 이어서 쓰기</button></div>':'')
+      +dotsHtml(n);
+    var g=document.getElementById("goNext"); if(g) g.onclick=function(){cur=nx;renderAll();};
+    return;
+  }
+  var target=PRAYERS[cur][n];
+  body.innerHTML='<div class="typebox"><div class="target" id="target"></div>'
+    +'<input type="text" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="문장 입력"></div>'
+    +'<div class="hint">위 문장을 눌러서 그대로 따라 입력하세요</div>'
+    +dotsHtml(n);
+  input=document.getElementById("inp");
+  input.addEventListener("compositionstart",function(){composing=true;});
+  input.addEventListener("compositionend",function(){composing=false;check();});
+  input.addEventListener("input",check);
+  paint("");
+  if(!matchMedia("(pointer:coarse)").matches) input.focus();
+}
+function dotsHtml(n){
+  var s='<div class="dots">'; for(var i=0;i<PER_DAY;i++) s+='<i class="'+(i<n?'on':'')+'"></i>'; return s+'</div>';
+}
+function paint(v){
+  var target=PRAYERS[cur][doneOf(cur)], html="";
+  for(var i=0;i<target.length;i++){
+    var ch=target[i], cls="rest";
+    if(i<v.length){
+      if(composing && i===v.length-1) cls="pend";
+      else cls = v[i]===ch ? "ok" : "bad";
+    }
+    if(i===v.length) cls+=" cur";
+    html+='<span class="'+cls+'">'+(ch===" "?"&nbsp;":ch)+'</span>';
+  }
+  document.getElementById("target").innerHTML=html;
+}
+var locked=false;
+function check(){
+  if(locked||!input) return;
+  var v=input.value.normalize("NFC");
+  var n=doneOf(cur), target=PRAYERS[cur][n].normalize("NFC");
+  paint(v);
+  if(!composing && v===target){
+    locked=true; input.disabled=true;
+    state.done[cur]=n+1; save();
+    dropAnim(function(){
+      updateLamp(true);
+      var newly=checkBadges();
+      renderAll();
+      locked=false;
+      if(newly!==null) showBadge(newly);
+    });
+  }
+}
+function checkBadges(){
+  for(var w=0;w<3;w++){
+    if(state.badges[w]) continue;
+    var ok=true; for(var d=w*7; d<w*7+7; d++) if(doneOf(d)<PER_DAY) ok=false;
+    if(ok){ state.badges[w]=true; save(); return w; }
+  }
+  return null;
+}
+function showBadge(w){
+  var b=BADGES[w];
+  document.getElementById("mIcon").innerHTML=b.svg;
+  document.getElementById("mTitle").textContent=b.t;
+  document.getElementById("mDesc").textContent=b.p;
+  document.getElementById("overlay").classList.add("show");
+  updateLamp(true);
+}
+document.getElementById("mClose").onclick=function(){document.getElementById("overlay").classList.remove("show");};
+
+/* ===== 달력/뱃지 ===== */
+function renderWeeks(){
+  var h="";
+  for(var w=0;w<3;w++){
+    h+='<div class="row"><div class="wl">'+(w+1)+'주차</div><div class="chips">';
+    for(var i=0;i<7;i++){
+      var d=w*7+i, n=doneOf(d), c="chip";
+      if(d>maxDay || todayIdx<0) c+=" future";
+      else if(n>=PER_DAY) c+=" done";
+      else if(n>0) c+=" part";
+      else if(d<todayIdx) c+=" missed";
+      if(d===cur && todayIdx>=0) c+=" sel";
+      h+='<button class="'+c+'" data-d="'+d+'" title="'+dateLabel(d)+'">'+(d+1)+'</button>';
+    }
+    h+='</div></div>';
+  }
+  var el=document.getElementById("weeks"); el.innerHTML=h;
+  el.querySelectorAll(".chip").forEach(function(b){
+    b.onclick=function(){
+      var d=+b.dataset.d; if(d>maxDay||todayIdx<0||locked) return;
+      cur=d; renderAll();
+    };
+  });
+}
+function renderBadges(){
+  var h="";
+  BADGES.forEach(function(b,i){
+    var got=state.badges[i];
+    h+='<div class="badge '+(got?'got':'locked')+'" data-i="'+i+'">'+b.svg+'<div class="n">'+b.n+'</div><div class="d">'+b.d+'</div></div>';
+  });
+  var el=document.getElementById("badges"); el.innerHTML=h;
+  el.querySelectorAll(".badge.got").forEach(function(x){ x.style.cursor="pointer"; x.onclick=function(){showBadge(+x.dataset.i);}; });
+}
+function renderAll(){ renderTyping(); renderWeeks(); renderBadges(); updateLamp(false); }
+
+// 이미 조건을 채운 뱃지 복구 (저장값 없을 때 대비)
+for(var w=0;w<3;w++){ var ok=true; for(var d=w*7;d<w*7+7;d++) if(doneOf(d)<PER_DAY) ok=false; if(ok) state.badges[w]=true; }
+renderAll();
+</script>
+</body>
+</html>
