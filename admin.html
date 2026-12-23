@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기도 프로그램 관리자</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#130e2e;color:#fbf4e6;font-family:Arial,"Apple SD Gothic Neo",sans-serif;padding:24px}
+main{max-width:1100px;margin:auto}.panel{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:22px;margin:16px 0}
+h1{font-size:25px}p,.muted{color:#c8bfdc}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select{background:#241a45;border:1px solid #62547e;color:white;border-radius:10px;padding:10px;font-size:15px}
+input{background:#241a45;border:1px solid #62547e;color:white;border-radius:10px;padding:12px;font-size:15px;min-width:260px}
+button{background:linear-gradient(100deg,#f7e2ae,#e3b36c);border:0;border-radius:999px;padding:12px 20px;font-weight:bold;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #ffffff24;font-size:14px}
+th{color:#f4dca6}#app{display:none}.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat>div{background:#241a45;border-radius:16px;padding:16px}.num{font-size:28px;color:#f4dca6;font-weight:bold}
+.error{color:#ff9bb0}.success{color:#b8efc8}@media(max-width:600px){body{padding:12px}.panel{padding:15px;overflow:auto}table{min-width:650px}}
+</style>
+</head>
+<body><main>
+<h1>기도 프로그램 관리자</h1>
+<p>2027 Leadership Conference · 참가자 기도 진행 현황</p>
+<section class="panel" id="login">
+  <h2>관리자 로그인</h2>
+  <div class="row"><input id="password" type="password" placeholder="공통 관리자 비밀번호" autocomplete="current-password"><button id="loginBtn">로그인</button></div>
+  <p id="message" class="muted">운영진에게 공유된 공통 비밀번호를 입력하세요.</p>
+</section>
+<section id="app">
+  <div class="row"><button id="refresh">새로고침</button><button id="csv">CSV 다운로드</button><button id="logout">로그아웃</button><span id="status" class="muted"></span></div>
+  <div class="stat">
+    <div><div class="muted">참가자 수</div><div class="num" id="people">0</div></div>
+    <div><div class="muted">기도 완료 방울</div><div class="num" id="drops">0</div></div>
+    <div><div class="muted">완료 일수 합계</div><div class="num" id="days">0</div></div>
+    <div><div class="muted">18일 완주자</div><div class="num" id="finish">0</div></div>
+  </div>
+  <section class="panel"><h2>공동체별 참여 현황</h2>
+  <p class="muted" id="commNote"></p>
+  <div style="overflow:auto"><table>
+  <thead><tr><th>공동체</th><th>접속자</th><th>참여자</th><th>오늘 참여</th><th>평균 진행률</th><th>18일 완주</th><th>참여율</th></tr></thead><tbody id="commRows"></tbody>
+  </table></div></section>
+  <section class="panel"><div class="row"><h2 style="margin:0">일별 타자 속도 TOP 10</h2><select id="daySel"></select></div>
+  <p class="muted">해당 일차 3문장을 모두 친 사람 기준 · 분당 타수(공백 포함 글자 수 ÷ 입력 시간)</p>
+  <div style="overflow:auto"><table>
+  <thead><tr><th>순위</th><th>공동체</th><th>닉네임</th><th>분당 타수</th></tr></thead><tbody id="dayRank"></tbody>
+  </table></div></section>
+  <section class="panel"><h2>누적 타자 속도 TOP 10</h2>
+  <p class="muted">전체 기록된 문장의 평균 분당 타수 · 3문장 이상 기록된 사람 기준</p>
+  <div style="overflow:auto"><table>
+  <thead><tr><th>순위</th><th>공동체</th><th>닉네임</th><th>평균 분당 타수</th><th>기록 문장 수</th></tr></thead><tbody id="totRank"></tbody>
+  </table></div></section>
+  <section class="panel"><h2>참가자별 진행 현황</h2><div style="overflow:auto"><table>
+  <thead><tr><th>공동체</th><th>닉네임</th><th>진행 방울</th><th>완료 일수</th><th>진행률</th><th>최근 저장</th></tr></thead><tbody id="rows"></tbody>
+  </table></div></section>
+</section>
+</main>
+<script>
+const FUNCTION_URL="https://vugrhxrlffkwkgcamofg.supabase.co/functions/v1/admin-prayer-dashboard";
+let sharedPassword="", rowsCache=[];
+const $=id=>document.getElementById(id);
+function metrics(progress){
+  const done=(progress&&progress.done)||{};
+  let drops=0,days=0;
+  for(let i=0;i<18;i++){const n=Number(done[i]||0);drops+=n;if(n>=3)days++;}
+  return {drops,days};
+}
+// 공동체별 정원(명). 채우면 '참여율 = 참여자 ÷ 정원'으로 계산됩니다. 비워두면 참여율은 '-'로 표시돼요.
+// 예) {"CROSS":120,"W":95,"길":110, ...}
+const COMMUNITY_HEADCOUNT={};
+const COMMUNITIES=["CROSS","W","길","SNS","요셉","여호수아","J4U","갈렙","CH PLUS","허브","하늘","Pole2"];
+const START=new Date(2026,11,21),DAYS=18,PER_DAY=3;
+function todayIdx(){const n=new Date();return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-START)/864e5);}
+function dayLabel(i){const d=new Date(2026,11,21+i);return (i+1)+"일차 ("+(d.getMonth()+1)+"/"+d.getDate()+")";}
+function dayCpm(p,i){const s=p&&p.spd&&p.spd[i];return s&&s.n>=PER_DAY&&s.t>0?s.c/(s.t/60000):null;}
+function totalSpeed(p){let c=0,t=0,n=0;const sp=(p&&p.spd)||{};for(const k in sp){const s=sp[k];if(s&&s.t>0){c+=s.c;t+=s.t;n+=s.n;}}return n>=PER_DAY&&t>0?{cpm:c/(t/60000),n}:null;}
+function rankRows(list,cols){return list.length?list.map((x,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(x.r.community||"미등록")}</td><td>${escapeHtml(x.r.nickname||"닉네임 없음")}</td>${cols(x)}</tr>`).join(""):'<tr><td colspan="5">아직 기록이 없습니다.</td></tr>';}
+function renderDayRank(){
+  const i=Number($("daySel").value);
+  const list=rowsCache.map(r=>({r,cpm:dayCpm(r.progress,i)})).filter(x=>x.cpm!==null).sort((a,b)=>b.cpm-a.cpm).slice(0,10);
+  $("dayRank").innerHTML=rankRows(list,x=>`<td>${Math.round(x.cpm)}</td>`).replace(/colspan="5"/,'colspan="4"');
+}
+function renderCommunities(){
+  const t=todayIdx(),map={};
+  COMMUNITIES.forEach(c=>map[c]={n:0,act:0,today:0,pct:0,fin:0});
+  rowsCache.forEach(r=>{
+    const c=(r.community||"").trim()||"미등록";
+    const g=map[c]||(map[c]={n:0,act:0,today:0,pct:0,fin:0});
+    const m=metrics(r.progress);g.n++;
+    if(m.drops>0)g.act++;
+    if(t>=0&&t<DAYS&&Number(((r.progress||{}).done||{})[t]||0)>0)g.today++;
+    g.pct+=m.drops/54;if(m.days===18)g.fin++;
+  });
+  const hasHead=Object.keys(COMMUNITY_HEADCOUNT).length>0;
+  $("commNote").textContent=hasHead?"참여율 = 참여자(1방울 이상) ÷ 공동체 정원":"참여율을 보려면 admin.html 상단 COMMUNITY_HEADCOUNT에 공동체별 정원을 입력하세요. (지금은 참여자 수 기준)";
+  $("commRows").innerHTML=Object.keys(map).filter(c=>COMMUNITIES.includes(c)||map[c].n>0).map(c=>{
+    const g=map[c],head=COMMUNITY_HEADCOUNT[c],rate=head?Math.round(g.act/head*100)+"% ("+g.act+"/"+head+")":"-";
+    return `<tr><td>${escapeHtml(c)}</td><td>${g.n}</td><td>${g.act}</td><td>${g.today}</td><td>${g.n?Math.round(g.pct/g.n*100):0}%</td><td>${g.fin}</td><td>${rate}</td></tr>`;
+  }).join("");
+}
+function renderSpeed(){
+  const sel=$("daySel");
+  if(!sel.options.length){
+    for(let i=0;i<DAYS;i++){const o=document.createElement("option");o.value=i;o.textContent=dayLabel(i);sel.appendChild(o);}
+    sel.value=Math.max(0,Math.min(todayIdx(),DAYS-1));sel.onchange=renderDayRank;
+  }
+  renderDayRank();
+  const list=rowsCache.map(r=>({r,s:totalSpeed(r.progress)})).filter(x=>x.s).sort((a,b)=>b.s.cpm-a.s.cpm).slice(0,10);
+  $("totRank").innerHTML=rankRows(list,x=>`<td>${Math.round(x.s.cpm)}</td><td>${x.s.n}</td>`);
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadRows(){
+  $("status").textContent="불러오는 중...";
+  const res=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_OtyGV2mvPjpvZ-wLlRGZFg_Hq5TMloJ"},body:JSON.stringify({password:sharedPassword})});
+  const payload=await res.json().catch(()=>({}));
+  if(!res.ok){$("status").textContent=payload.error||"인증 또는 서버 오류";if(res.status===401){sharedPassword="";$("app").style.display="none";$("login").style.display="block";}return;}
+  rowsCache=payload.records||[];
+  let totalDrops=0,totalDays=0,finish=0;
+  $("rows").innerHTML=rowsCache.map(r=>{
+    const m=metrics(r.progress);totalDrops+=m.drops;totalDays+=m.days;if(m.days===18)finish++;
+    const pct=Math.round(m.drops/54*100);
+    return `<tr><td>${escapeHtml(r.community||"미등록")}</td><td>${escapeHtml(r.nickname||"닉네임 없음")}</td><td>${m.drops}/54</td><td>${m.days}/18</td><td>${pct}%</td><td>${new Date(r.updated_at).toLocaleString("ko-KR")}</td></tr>`;
+  }).join("")||'<tr><td colspan="6">아직 저장된 참가자 기록이 없습니다.</td></tr>';
+  $("people").textContent=rowsCache.length;$("drops").textContent=totalDrops;$("days").textContent=totalDays;$("finish").textContent=finish;
+  renderCommunities();renderSpeed();
+  $("status").textContent="마지막 업데이트: "+new Date().toLocaleTimeString("ko-KR");
+}
+$("loginBtn").onclick=async()=>{
+  const value=$("password").value;
+  if(!value){$("message").textContent="공통 비밀번호를 입력하세요.";return;}
+  sharedPassword=value;$("message").textContent="서버에서 비밀번호 확인 중...";
+  await loadRows();
+  if(sharedPassword){$("login").style.display="none";$("app").style.display="block";}
+};
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();});
+$("refresh").onclick=loadRows;
+$("logout").onclick=()=>{sharedPassword="";rowsCache=[];$("password").value="";$("app").style.display="none";$("login").style.display="block";$("message").textContent="로그아웃했습니다.";};
+$("csv").onclick=()=>{
+ const lines=[["공동체","닉네임","완료 방울","완료 일수","진행률","누적 평균 분당 타수","최근 저장"]];
+ rowsCache.forEach(r=>{const m=metrics(r.progress),s=totalSpeed(r.progress);lines.push([r.community||"미등록",r.nickname,m.drops,m.days,Math.round(m.drops/54*100)+"%",s?Math.round(s.cpm):"",r.updated_at]);});
+ const csv="\uFEFF"+lines.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download="기도참가자현황.csv";a.click();URL.revokeObjectURL(url);
+};
+</script></body></html>
