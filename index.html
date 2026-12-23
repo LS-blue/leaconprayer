@@ -469,6 +469,10 @@ h1{font-weight:700;letter-spacing:-.01em}
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+// 서버 연결: 기존 브라우저 기록을 먼저 보존한 뒤 Supabase에 동기화합니다.
+initPrayerCloud();
+</script>
 <script>
 /* ===== 설정 ===== */
 var START = new Date(2026, 11, 21);   // 12/21
@@ -526,6 +530,54 @@ var BADGES = [
 ];
 
 /* ===== 상태 ===== */
+
+// ===== Supabase 연동 =====
+// Publishable key는 공개용 키입니다. 실제 데이터 접근은 Supabase RLS 정책으로 보호됩니다.
+var SUPABASE_URL = "https://vugrhxrlffkwkgcamofg.supabase.co";
+var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_OtyGV2mvPjpvZ-wLlRGZFg_Hq5TMloJ";
+var supabaseClient = null, cloudUserId = null, cloudSaveTimer = null, cloudReady = false;
+try {
+  if (window.supabase && window.supabase.createClient) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  }
+} catch (e) { console.warn("Supabase 초기화 실패", e); }
+
+function cloudSaveNow() {
+  if (!supabaseClient || !cloudUserId || demo) return;
+  var payload = {
+    user_id: cloudUserId,
+    nickname: getNick(),
+    progress: state,
+    updated_at: new Date().toISOString()
+  };
+  supabaseClient.from("prayer_progress").upsert(payload, { onConflict: "user_id" })
+    .then(function(r) { if (r.error) console.error("클라우드 저장 실패:", r.error.message); });
+}
+function scheduleCloudSave() {
+  if (!supabaseClient || !cloudUserId || demo) return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(cloudSaveNow, 650);
+}
+async function initPrayerCloud() {
+  if (!supabaseClient || demo) return;
+  try {
+    var authResult = await supabaseClient.auth.getSession();
+    var session = authResult.data && authResult.data.session;
+    if (!session) {
+      var signed = await supabaseClient.auth.signInAnonymously();
+      if (signed.error) throw signed.error;
+      session = signed.data.session;
+    }
+    cloudUserId = session.user.id;
+    cloudReady = true;
+    // 최초 접속 시 기존 브라우저 기록을 서버에 올립니다.
+    cloudSaveNow();
+    console.info("기도 기록 서버 연결 완료");
+  } catch (e) {
+    console.error("Supabase 연결 실패:", e.message || e);
+  }
+}
+
 var KEY = "alo-oil-v1";
 var params = new URLSearchParams(location.search);
 var state = {done:{}, badges:{}};
@@ -534,7 +586,11 @@ try{
   var raw = localStorage.getItem(KEY); if(raw) state = JSON.parse(raw);
 }catch(e){}
 var demo=false;
-function save(){ if(demo) return; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function save(){
+  if(demo) return;
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  scheduleCloudSave();
+}
 
 function todayDate(){
   var p = params.get("today");
@@ -1418,7 +1474,7 @@ function makeDayCard(d,wp){
   c.textAlign="left"; c.textBaseline="alphabetic";
   if(!wp){
     c.fillStyle="#191f28"; c.font="700 62px "+SANS; c.fillText("오늘의 기도 카드",72,150);
-    c.fillStyle="#4e5968"; c.font="500 34px "+SANS; c.fillText("하루 세 문장을 따라 쓰며 드린 오늘의 기도예요.",72,214); c.fillText("2027 Leadership Conference",72,262);
+    c.fillStyle="#4e5968"; c.font="500 34px "+SANS; c.fillText((function(){ var n=""; try{ n=localStorage.getItem("alo-name")||""; }catch(e){} return n?n+" 님이 올려드린 오늘의 기도예요.":"하루 세 문장을 따라 쓰며 드린 오늘의 기도예요."; })(),72,214); c.fillText("2027 Leadership Conference",72,262);
   }
   // 카드
   var X=72,Y=wp?600:320,CW=W-144,CH=wp?1640:1700;
@@ -1492,6 +1548,20 @@ function dlBlob(blob,name){
   setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
 }
 var photoBlob=null, photoName="prayer.png";
+function shareDone(d){
+  var nm=""; try{ nm=localStorage.getItem("alo-name")||""; }catch(e){}
+  var text=(nm?nm+" 님 ":"")+(d+1)+"일차 기도 완료!  ("+TITLES[d]+")";
+  function fallback(){
+    try{ var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }catch(e){}
+    openPhoto(d);
+  }
+  fontsReady().then(function(){ return canvasBlob(makeDayCard(d,false)); }).then(function(b){
+    var file=null; try{ file=new File([b],"prayer-day"+(d+1)+".png",{type:"image/png"}); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+      navigator.share({files:[file],text:text,title:"오늘의 기도"}).catch(function(e){ if(!(e&&e.name==="AbortError")) fallback(); });
+    } else fallback();
+  }).catch(fallback);
+}
 function openPhoto(d,wp){
   var ready=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('700 40px Pretendard'),document.fonts.load('600 40px Pretendard'),document.fonts.load('500 30px Pretendard')]).catch(function(){}):Promise.resolve();
   ready.then(function(){
@@ -1621,7 +1691,7 @@ function makeCert(name){
 }
 /* ===== 닉네임 · 기록 보관 ===== */
 function getNick(){ try{ return localStorage.getItem("alo-name")||state.nick||""; }catch(e){ return state.nick||""; } }
-function setNick(n){ try{ localStorage.setItem("alo-name",n); }catch(e){} state.nick=n; save(); updMe(); }
+function setNick(n){ try{ localStorage.setItem("alo-name",n); }catch(e){} state.nick=n; save(); scheduleCloudSave(); updMe(); }
 function updMe(){ var n=getNick(), el=document.getElementById("meLine"); if(el) el.innerHTML=n?('<b>'+n.replace(/[<>&]/g,"")+'</b> 님의 기록 · 지금까지 <b>'+total()+'</b>방울'):'닉네임을 정해 주세요.'; }
 function mkCode(){ try{ return "ALO1-"+btoa(unescape(encodeURIComponent(JSON.stringify({v:1,n:getNick(),s:state})))); }catch(e){ return ""; } }
 function restoreCode(txt){
