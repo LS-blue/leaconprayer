@@ -36,6 +36,11 @@ th{color:#f4dca6}#app{display:none}.stat{display:grid;grid-template-columns:repe
   <p class="muted" id="commNote"></p>
   <div style="overflow:auto"><table>
   <thead><tr><th>순위</th><th>공동체</th><th>오늘 참여</th><th>전체 대비 비율</th><th style="width:35%"></th></tr></thead><tbody id="commRows"></tbody>
+  </table></div>
+  <h2 style="margin-top:28px">누적 공동체별 참여 순위</h2>
+  <p class="muted" id="commTotNote"></p>
+  <div style="overflow:auto"><table>
+  <thead><tr><th>순위</th><th>공동체</th><th>누적 참여 인원</th><th>누적 기록 수</th><th>전체 대비 비율</th><th style="width:35%"></th></tr></thead><tbody id="commTotRows"></tbody>
   </table></div></section>
   <section class="panel"><div class="row"><h2 style="margin:0">일별 타자 속도 TOP 10</h2><select id="daySel"></select></div>
   <p class="muted" id="dayNote"></p>
@@ -128,6 +133,16 @@ async function renderCommunities(){
   $("commNote").textContent=data.date+" 오늘 타자 기록을 남긴 사람 수 기준 · 캐릭터 팝업 순위와 같은 기준입니다. 전체 대비 비율 = 공동체 인원 ÷ 오늘 전체 인원("+all+"명).";
   $("commRows").innerHTML=list.map((x,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(x.c)}</td><td>${x.n}명</td><td>${x.pct.toFixed(1)}%</td><td><div style="background:#241a45;border-radius:99px;height:12px"><div style="width:${Math.min(100,x.pct)}%;height:12px;border-radius:99px;background:linear-gradient(100deg,#f7e2ae,#e3b36c)"></div></div></td></tr>`).join("");
 }
+function renderCommunitiesTotal(){
+  const g={};
+  scoreCache.forEach(s=>{const c=String(s.community||"").trim(),o=g[c]||(g[c]={people:new Set(),rec:0});o.people.add(s.nickname);o.rec++;});
+  const names=COMMUNITIES.concat(Object.keys(g).filter(c=>c&&!COMMUNITIES.includes(c)));
+  const all=names.reduce((a,c)=>a+(g[c]?g[c].people.size:0),0);
+  const list=names.map((c,i)=>({c,n:g[c]?g[c].people.size:0,rec:g[c]?g[c].rec:0,i,pct:0})).sort((a,b)=>b.n-a.n||b.rec-a.rec||a.i-b.i);
+  list.forEach(x=>x.pct=all?x.n/all*100:0);
+  $("commTotNote").textContent="지금까지 타자 기록을 한 번이라도 남긴 사람 수 기준 · 누적 기록 수 = 인원×기록한 날 합계. 전체 대비 비율 = 공동체 인원 ÷ 누적 전체 인원("+all+"명).";
+  $("commTotRows").innerHTML=list.map((x,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(x.c)}</td><td>${x.n}명</td><td>${x.rec}회</td><td>${x.pct.toFixed(1)}%</td><td><div style="background:#241a45;border-radius:99px;height:12px"><div style="width:${Math.min(100,x.pct)}%;height:12px;border-radius:99px;background:linear-gradient(100deg,#f7e2ae,#e3b36c)"></div></div></td></tr>`).join("");
+}
 async function renderSpeed(){
   const sel=$("daySel");
   if(!sel.options.length){
@@ -136,7 +151,7 @@ async function renderSpeed(){
   }
   try{scoreCache=await fetchAllScores();$("dayNote").textContent="그날 기록한 최고 분당 타수 · 앱의 타자 순위와 같은 서버 기록 기준";$("totNote").textContent="일별 최고 기록의 평균 · 기록이 있는 날만 계산";}
   catch(e){scoreCache=[];$("dayNote").textContent=$("totNote").textContent="타자 기록을 불러오지 못했어요: "+(e.message||e);}
-  renderDayRank();renderTotRank();
+  renderDayRank();renderTotRank();renderCommunitiesTotal();
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function loadRows(){
