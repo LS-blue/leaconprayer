@@ -493,7 +493,14 @@ h1{font-weight:700;letter-spacing:-.01em}
 .pc-spin.nospin{opacity:1}
 @keyframes pcSpin{0%{opacity:0;transform:rotateY(0deg) scale(.92)}12%{opacity:1}100%{opacity:1;transform:rotateY(360deg) scale(1)}}
 .pc-card{position:relative;width:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.1,.2,1);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pc-card.flip{transform:rotateY(180deg)}
+.pc-card{-webkit-transform-style:preserve-3d}
+.pc-card.flip{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
+/* iOS Safari backface-visibility 버그 대응: 뒤집히는 중간(.35s)에 면을 직접 숨기고 보이게 함 */
+.pc-front,.pc-back{-webkit-transform-style:flat;transition:opacity 0s linear .35s,visibility 0s linear .35s}
+.pc-front{opacity:1;visibility:visible}
+.pc-back{opacity:0;visibility:hidden}
+.pc-card.flip .pc-front{opacity:0;visibility:hidden}
+.pc-card.flip .pc-back{opacity:1;visibility:visible}
 .pc-face{border-radius:30px;color:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
   background:radial-gradient(120% 40% at 50% 0%,rgba(255,170,220,.28),transparent 70%),linear-gradient(180deg,#9d7cf0 0%,#6a46c8 38%,#3b2486 72%,#241657 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.385),inset 0 -1px 0 rgba(0,0,0,.21),inset 0 0 0 1px rgba(255,255,255,.07),0 18px 40px rgba(10,4,40,.5)}
