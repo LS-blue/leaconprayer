@@ -2615,6 +2615,7 @@ async function loadDailyTypingRanks(){
     var result=await supabaseClient.from("typing_daily_scores")
       .select("nickname,community,best_cpm")
       .eq("score_date",rankLocalDate())
+      .lte("best_cpm",TP_MAX_CPM)   // 비정상적으로 높은 기록은 순위에서 제외
       .order("best_cpm",{ascending:false})
       .order("updated_at",{ascending:true})
       .limit(10);
