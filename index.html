@@ -1221,7 +1221,21 @@ function bindInput(){
   input=document.getElementById("inp");
   input.addEventListener("compositionstart",function(){composing=true;});
   input.addEventListener("compositionend",function(){composing=false;check();});
-  input.addEventListener("input",function(){
+  // ---- 부정 입력(붙여넣기·AI/매크로 자동입력) 방지 ----
+  tpSusp=false; tpEvents=0; tpLastLen=0; tpTimes=[];
+  ["paste","drop","cut","dragover"].forEach(function(t){
+    input.addEventListener(t,function(e){ e.preventDefault(); if(t==="paste"||t==="drop") tpSusp=true; });
+  });
+  input.addEventListener("beforeinput",function(e){
+    var t=e.inputType||"";
+    if(t==="insertFromPaste"||t==="insertFromDrop"||t==="insertFromYank"||t==="insertReplacementText"){ e.preventDefault(); tpSusp=true; }
+  });
+  input.addEventListener("input",function(e){
+    if(e.isTrusted===false) tpSusp=true;               // 스크립트가 만든 이벤트
+    tpEvents++; tpTimes.push(performance.now());
+    var L=input.value.length;
+    if(!composing && L-tpLastLen>3) tpSusp=true;       // 한 번에 여러 글자가 들어옴
+    tpLastLen=L;
     if(!typingStartedAt && input.value.length) typingStartedAt=Date.now();
     check();
   });
@@ -1229,7 +1243,8 @@ function bindInput(){
   if(!matchMedia("(pointer:coarse)").matches) input.focus({preventScroll:true});
 }
 function currentTarget(){ return PRAYERS[cur][doneOf(cur)]; }
-var typedExtra=0;
+var typedExtra=0, tpSusp=false, tpEvents=0, tpLastLen=0, tpTimes=[];
+var TP_MAX_CPM=650; // 사람이 낼 수 있는 한계치(분당 글자수) — 넘으면 기록 저장 안 함
 function weekLeftText(){
   for(var b=0;b<BATTLE_DAYS.length;b++) if(!battleDone(b)){
     var left=(BATTLE_DAYS[b]+1)*PER_DAY-total();
@@ -1271,8 +1286,18 @@ function check(){
     locked=true;
     var completedInput=input;
     var elapsedMs = typingStartedAt ? Math.max(1000, Date.now()-typingStartedAt) : 0;
-    if(elapsedMs) submitDailyTypingScore(target.length, elapsedMs);
-    typingStartedAt=0;
+    // 입력 간격 분석: 사람은 간격이 들쭉날쭉하고, 자동입력은 지나치게 일정하거나 빠르다
+    var tpBot=false;
+    if(tpTimes.length>=10){
+      var iv=[]; for(var q=1;q<tpTimes.length;q++) iv.push(tpTimes[q]-tpTimes[q-1]);
+      var mean=iv.reduce(function(a,b){return a+b;},0)/iv.length;
+      var sd=Math.sqrt(iv.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/iv.length);
+      var sorted=iv.slice().sort(function(a,b){return a-b;}), med=sorted[Math.floor(sorted.length/2)];
+      if(sd<8 || med<12) tpBot=true;
+    }
+    var tpOk = !tpSusp && !tpBot && tpEvents>=target.length*0.8;   // 글자 수에 비해 키 입력 이벤트가 너무 적으면 의심
+    if(elapsedMs && tpOk) submitDailyTypingScore(target.length, elapsedMs);
+    typingStartedAt=0; tpSusp=false; tpEvents=0; tpLastLen=0; tpTimes=[];
     typedExtra=0; state.done[cur]=n+1; save();
     sfx("bell"); camFx.kick=1; lampPulse(); mateSayNow("아멘!");
     dropAnim(function(){
@@ -2559,6 +2584,7 @@ function rankLocalDate(){
 function submitDailyTypingScore(charCount, elapsedMs){
   if(!supabaseClient || !cloudUserId || demo || !getNick() || !getCommunity()) return;
   var cpm=Math.max(1,Math.round(charCount*60000/elapsedMs));
+  if(cpm>TP_MAX_CPM) return;
   supabaseClient.rpc("submit_typing_score",{
     p_nickname:getNick(), p_community:getCommunity(), p_cpm:cpm
   }).then(function(r){
